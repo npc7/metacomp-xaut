@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaComp — The Digital Gold Bank</title>
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --bg2: #111114;
+    --bg3: #18181c;
+    --surface: #1c1c21;
+    --border: #2a2a30;
+    --text: #e8e8ec;
+    --text2: #9a9aa6;
+    --text3: #6a6a78;
+    --gold: #C8A951;
+    --gold-dim: #8a7337;
+    --gold-glow: rgba(200,169,81,0.15);
+    --white: #f5f5f7;
+    --red: #e05555;
+    --green: #4db87a;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --mono: 'JetBrains Mono', 'SF Mono', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Nav */
+  nav {
+    position: fixed; top:0; left:0; right:0; z-index:100;
+    background: rgba(10,10,12,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+  }
+  .nav-inner {
+    max-width: 1280px; margin:0 auto;
+    display:flex; align-items:center; justify-content:space-between;
+    height: 64px;
+  }
+  .logo {
+    font-size: 20px; font-weight:700; letter-spacing:-0.3px;
+    color: var(--white);
+    display:flex; align-items:center; gap:10px;
+  }
+  .logo-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+  }
+  .nav-links { display:flex; gap:32px; align-items:center; }
+  .nav-links a {
+    color: var(--text2); text-decoration:none; font-size:14px;
+    font-weight:500; transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--gold); color:#0a0a0c !important;
+    padding: 10px 22px; border-radius: var(--radius-sm);
+    font-weight:600 !important; font-size:13px !important;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+  .nav-cta:hover {
+    background: #d4b85e;
+    box-shadow: 0 0 24px var(--gold-glow);
+  }
+
+  /* Hero */
+  .hero {
+    padding: 160px 40px 120px;
+    max-width: 1280px; margin:0 auto;
+    text-align:center;
+  }
+  .hero-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background: var(--surface); border:1px solid var(--border);
+    padding: 6px 16px; border-radius:100px;
+    font-size:13px; color: var(--text2);
+    margin-bottom: 32px;
+  }
+  .hero-badge::before {
+    content:''; width:6px; height:6px; border-radius:50%;
+    background: var(--green); box-shadow:0 0 8px rgba(77,184,122,0.5);
+  }
+  .hero h1 {
+    font-size: 72px; font-weight:800; letter-spacing:-2px;
+    line-height:1.08; color:var(--white); max-width:900px;
+    margin:0 auto 24px;
+  }
+  .hero h1 span { color:var(--gold); }
+  .hero p {
+    font-size:19px; color:var(--text2); max-width:600px;
+    margin:0 auto 48px; line-height:1.5;
+  }
+  .hero-actions { display:flex; gap:16px; justify-content:center; flex-wrap:wrap; }
+  .btn {
+    display:inline-flex; align-items:center; gap:8px;
+    padding: 14px 32px; border-radius: var(--radius-sm);
+    font-size:15px; font-weight:600; text-decoration:none;
+    transition: all 0.2s; cursor:pointer; border:none;
+    font-family: var(--font);
+  }
+  .btn-primary {
+    background: var(--gold); color:#0a0a0c;
+  }
+  .btn-primary:hover { background:#d4b85e; box-shadow:0 0 32px var(--gold-glow); }
+  .btn-secondary {
+    background: var(--surface); color:var(--white);
+    border:1px solid var(--border);
+  }
+  .btn-secondary:hover { background:var(--bg3); border-color:#444; }
+
+  /* Stats */
+  .hero-stats {
+    display:flex; justify-content:center; gap:64px;
+    margin-top:80px; flex-wrap:wrap;
+  }
+  .stat { text-align:center; }
+  .stat-num {
+    font-size:36px; font-weight:700; color:var(--white);
+    letter-spacing:-1px; font-family:var(--mono);
+  }
+  .stat-num .unit { font-size:16px; color:var(--gold); font-weight:500; }
+  .stat-label { font-size:13px; color:var(--text3); margin-top:4px; }
+
+  /* Sections */
+  section { padding: 100px 40px; }
+  .section-inner { max-width:1280px; margin:0 auto; }
+  .section-label {
+    font-size:12px; font-weight:700; letter-spacing:3px;
+    text-transform:uppercase; color:var(--gold); margin-bottom:16px;
+  }
+  .section-title {
+    font-size:44px; font-weight:700; letter-spacing:-1px;
+    color:var(--white); margin-bottom:20px; line-height:1.15;
+  }
+  .section-desc {
+    font-size:17px; color:var(--text2); max-width:560px;
+  }
+
+  /* What is XAUT */
+  #xaut { background:var(--bg); }
+  .xaut-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:48px 48px 40px;
+    position:relative; overflow:hidden; margin-top:36px;
+  }
+  .xaut-card::before {
+    content:''; position:absolute; top:-60px; right:-60px;
+    width:200px; height:200px; border-radius:50%;
+    background:var(--gold-glow); filter:blur(50px);
+  }
+  .xaut-tag {
+    font-size:11px; font-weight:700; letter-spacing:3px;
+    color:var(--gold); text-transform:uppercase; margin-bottom:16px;
+    position:relative; z-index:1;
+  }
+  .xaut-card h3 {
+    font-size:28px; font-weight:700; color:var(--white);
+    letter-spacing:-0.5px; margin-bottom:16px; position:relative; z-index:1;
+  }
+  .xaut-card > p {
+    font-size:15px; color:var(--text2); line-height:1.65;
+    max-width:720px; margin-bottom:28px; position:relative; z-index:1;
+  }
+  .xaut-fact-row {
+    display:flex; gap:12px; flex-wrap:wrap; position:relative; z-index:1;
+  }
+  .xaut-fact {
+    background:var(--bg2); border:1px solid var(--border);
+    border-radius:var(--radius-sm); padding:10px 16px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .xaut-fact .check {
+    color:var(--gold); font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .xaut-fact span { font-size:13px; color:var(--text2); }
+  .xaut-whitepaper {
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:24px; font-size:13px; font-weight:500;
+    color:var(--gold); text-decoration:none;
+    position:relative; z-index:1; transition:color 0.2s;
+  }
+  .xaut-whitepaper:hover { color:#d4b85e; }
+
+  /* Three Pillars */
+  #pillars { background:var(--bg2); }
+  .pillars-grid {
+    display:grid; grid-template-columns:repeat(3,1fr);
+    gap:24px; margin-top:60px;
+  }
+  .pillar-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:40px 32px;
+    position:relative; overflow:hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .pillar-card:hover {
+    border-color: #444;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.4);
+  }
+  .pillar-num {
+    font-size:11px; font-weight:700; letter-spacing:2px;
+    color:var(--gold); margin-bottom:20px; text-transform:uppercase;
+  }
+  .pillar-icon {
+    width:48px; height:48px; border-radius:var(--radius-sm);
+    display:flex; align-items:center; justify-content:center;
+    font-size:22px; margin-bottom:24px;
+  }
+  .pillar-icon.gold { background:var(--gold-glow); color:var(--gold); }
+  .pillar-icon.blue { background:rgba(100,149,237,0.12); color:#7b9fe0; }
+  .pillar-icon.green { background:rgba(77,184,122,0.12); color:var(--green); }
+  .pillar-card h3 {
+    font-size:22px; font-weight:700; color:var(--white);
+    margin-bottom:12px; letter-spacing:-0.3px;
+  }
+  .pillar-card p { color:var(--text2); font-size:15px; line-height:1.55; margin-bottom:20px; }
+  .pillar-features { list-style:none; }
+  .pillar-features li {
+    font-size:13px; color:var(--text3); padding:6px 0;
+    display:flex; align-items:center; gap:8px;
+  }
+  .pillar-features li::before {
+    content:''; width:4px; height:4px; border-radius:50%;
+    background:var(--gold); flex-shrink:0;
+  }
+
+  /* How It Works - visual flow */
+  #how { background:var(--bg); }
+  .flow { display:flex; gap:20px; margin-top:60px; align-items:flex-start; flex-wrap:wrap; }
+  .flow-step {
+    flex:1; min-width:200px; background:var(--surface);
+    border:1px solid var(--border); border-radius:var(--radius);
+    padding:28px 24px; text-align:center; position:relative;
+  }
+  .flow-step::after {
+    content:'→'; position:absolute; right:-18px; top:50%;
+    transform:translateY(-50%); font-size:20px; color:var(--gold);
+    font-weight:700;
+  }
+  .flow-step:last-child::after { display:none; }
+  .flow-step-num {
+    font-size:11px; font-weight:700; letter-spacing:2px;
+    color:var(--gold); margin-bottom:12px;
+  }
+  .flow-step h4 { font-size:16px; font-weight:600; color:var(--white); margin-bottom:8px; }
+  .flow-step p { font-size:13px; color:var(--text2); line-height:1.5; }
+
+  /* PoC / Proof */
+  #proof { background:var(--bg2); }
+  .poc-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-top:48px; }
+  .poc-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:36px 32px;
+  }
+  .poc-tag {
+    display:inline-block; font-size:11px; font-weight:700;
+    letter-spacing:2px; color:var(--green); margin-bottom:16px;
+    text-transform:uppercase;
+  }
+  .poc-card h3 { font-size:20px; font-weight:700; color:var(--white); margin-bottom:8px; }
+  .poc-card > p { color:var(--text2); font-size:14px; margin-bottom:24px; }
+  .poc-metrics { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .poc-metric .val {
+    font-family:var(--mono); font-size:18px; font-weight:600; color:var(--white);
+  }
+  .poc-metric .lbl { font-size:12px; color:var(--text3); }
+
+  /* Why MetaComp */
+  #why { background:var(--bg); }
+  .reasons-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; margin-top:48px; }
+  .reason {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:32px 28px;
+  }
+  .reason-icon {
+    font-size:24px; margin-bottom:16px; display:block;
+  }
+  .reason h4 { font-size:16px; font-weight:600; color:var(--white); margin-bottom:8px; }
+  .reason p { font-size:14px; color:var(--text2); line-height:1.55; }
+
+  /* License */
+  .license-strip {
+    max-width:1280px; margin:60px auto 0;
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:36px 40px;
+    display:flex; align-items:center; gap:40px; flex-wrap:wrap;
+  }
+  .license-badge {
+    display:flex; align-items:center; gap:12px;
+    font-size:14px; font-weight:600; color:var(--white);
+  }
+  .license-flag {
+    width:36px; height:24px; border-radius:3px;
+    background:linear-gradient(180deg, #ed2939 50%, #fff 50%);
+    flex-shrink:0;
+  }
+  .license-list { display:flex; gap:24px; flex-wrap:wrap; flex:1; }
+  .license-item { font-size:12px; color:var(--text3); }
+  .license-item strong { color:var(--text2); display:block; font-size:11px;
+    letter-spacing:1px; text-transform:uppercase; margin-bottom:3px; }
+
+  /* CTA */
+  #cta {
+    text-align:center; padding:120px 40px;
+    background:linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+  #cta h2 {
+    font-size:48px; font-weight:700; letter-spacing:-1px;
+    color:var(--white); margin-bottom:16px;
+  }
+  #cta p { font-size:17px; color:var(--text2); margin-bottom:40px; }
+  #cta .btn-primary { font-size:16px; padding:16px 40px; }
+
+  /* Footer */
+  footer {
+    border-top:1px solid var(--border); padding:40px;
+    text-align:center;
+  }
+  .footer-inner { max-width:1280px; margin:0 auto; }
+  footer .logo { justify-content:center; margin-bottom:16px; }
+  .footer-links { display:flex; gap:24px; justify-content:center; margin-bottom:20px; flex-wrap:wrap; }
+  .footer-links a { color:var(--text3); text-decoration:none; font-size:13px; transition:color 0.2s; }
+  .footer-links a:hover { color:var(--text2); }
+  footer .copy { font-size:12px; color:var(--text3); }
+  footer .disclaimer { font-size:11px; color:var(--text3); max-width:700px; margin:12px auto 0; line-height:1.5; }
+
+  /* Mobile */
+  @media (max-width:768px) {
+    .hero h1 { font-size:40px; letter-spacing:-1px; }
+    .pillars-grid { grid-template-columns:1fr; }
+    .poc-grid { grid-template-columns:1fr; }
+    .reasons-grid { grid-template-columns:1fr; }
+    .flow { flex-direction:column; }
+    .flow-step::after { display:none; }
+    .hero-stats { gap:32px; }
+    section { padding:64px 24px; }
+    .hero { padding:120px 24px 80px; }
+    .section-title { font-size:32px; }
+    .nav-links { display:none; }
+  }
+
+  /* Smooth scroll offset for fixed nav */
+  section[id] { scroll-margin-top:80px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="#" class="logo"><span class="logo-dot"></span>MetaComp</a>
+    <div class="nav-links">
+      <a href="#xaut">What is XAUT</a>
+      <a href="#pillars">Capabilities</a>
+      <a href="#how">How It Works</a>
+      <a href="#proof">Results</a>
+      <a href="#why">Why Us</a>
+      <a href="#cta" class="nav-cta">Get Started</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ====== HERO ====== -->
+<section class="hero">
+  <div class="hero-badge">Live · Licensed · Singapore</div>
+  <h1>Your Gold.<br>Finally <span>Working.</span></h1>
+  <p>
+    MetaComp transforms tokenised gold into a productive asset —
+    buy with any major currency, borrow against it instantly, and redeem
+    physical gold at partner locations.
+  </p>
+  <div class="hero-actions">
+    <a href="#cta" class="btn btn-primary">Start Banking Gold →</a>
+    <a href="#how" class="btn btn-secondary">See How It Works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat">
+      <div class="stat-num">$10<span class="unit">B+</span></div>
+      <div class="stat-label">Processed in 2025</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Core Capabilities</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">T+0</div>
+      <div class="stat-label">Settlement Speed</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">Fiat On/Off Ramps</div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== WHAT IS XAUT ====== -->
+<section id="xaut">
+  <div class="section-inner">
+    <div class="section-label">The Asset</div>
+    <div class="section-title">What is XAUT?</div>
+    <div class="xaut-card">
+      <div class="xaut-tag">Tether Gold · XAU₮</div>
+      <h3>1 XAU₮ = 1 Fine Troy Ounce of Allocated Physical Gold</h3>
+      <p>
+        Issued by TG Commodities, S.A. de C.V., a CNAD-authorized stablecoin issuer
+        in El Salvador and part of the Tether Group. Each token represents an
+        undivided ownership interest in a specific, identifiable gold bar held by a
+        Swiss custodian — with a unique serial number, weight, and purity you can
+        verify on-chain at gold.tether.to.
+      </p>
+      <div class="xaut-fact-row">
+        <div class="xaut-fact"><span class="check">✓</span><span>No custody fees — only a 25 bps fee on purchase or redeem</span></div>
+        <div class="xaut-fact"><span class="check">✓</span><span>Redeemable for physical gold bars or USD proceeds</span></div>
+        <div class="xaut-fact"><span class="check">✓</span><span>24/7 transferable on-chain (Ethereum ERC-20)</span></div>
+        <div class="xaut-fact"><span class="check">✓</span><span>Divisible to 0.000001 troy ounce</span></div>
+        <div class="xaut-fact"><span class="check">✓</span><span>LBMA Good Delivery gold, Swiss vault, on-chain verifiable</span></div>
+      </div>
+      <a href="https://gold.tether.to/Relevant%20Information%20Document%20-%20TG%20Commodities,%20S.A.%20de%20C.V.%20(ENG).pdf" target="_blank" class="xaut-whitepaper">Read the official Tether Gold RID (PDF) →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ====== THREE PILLARS ====== -->
+<section id="pillars">
+  <div class="section-inner">
+    <div class="section-label">Three Pillars</div>
+    <div class="section-title">Buy Gold. Borrow Cash.<br>Redeem Anywhere.</div>
+    <p class="section-desc">
+      One platform. Three ways to make your gold work harder — all
+      within a licensed, compliance-first framework.
+    </p>
+    <div class="pillars-grid">
+      <!-- Pillar 1 -->
+      <div class="pillar-card">
+        <div class="pillar-num">01 · Wealth</div>
+        <div class="pillar-icon gold">◈</div>
+        <h3>Buy Gold with<br>Any Major Currency</h3>
+        <p>
+          Acquire XAUT — Tether Gold, 1 token = 1 troy ounce of LBMA-grade
+          gold — using USD, EUR, SGD, HKD, USDT, and more.
+        </p>
+        <ul class="pillar-features">
+          <li>Multi-fiat & stablecoin on-ramps</li>
+          <li>Sub-ounce divisibility</li>
+          <li>No custody fees, no minimum hold</li>
+          <li>24/7/365 transferable</li>
+        </ul>
+      </div>
+      <!-- Pillar 2 -->
+      <div class="pillar-card">
+        <div class="pillar-num">02 · Lending</div>
+        <div class="pillar-icon blue">◇</div>
+        <h3>Borrow Against<br>Your Gold Instantly</h3>
+        <p>
+          Pledge XAUT as collateral and draw USD, USDT, or USDC on the same
+          day. Your gold stays on your balance sheet, continuing to appreciate.
+        </p>
+        <ul class="pillar-features">
+          <li>LTV up to 75%</li>
+          <li>Rates from 5%</li>
+          <li>Same-day draw-down</li>
+          <li>Open-term to 24-month tenor</li>
+        </ul>
+      </div>
+      <!-- Pillar 3 -->
+      <div class="pillar-card">
+        <div class="pillar-num">03 · Redeem</div>
+        <div class="pillar-icon green">◆</div>
+        <h3>Redeem Physical Gold<br>at Partner Stores</h3>
+        <p>
+          Convert your XAUT into physical gold bars at authorised partner
+          locations. The digital-to-physical bridge no one else offers.
+        </p>
+        <ul class="pillar-features">
+          <li>Walk-in redemption at partner stores</li>
+          <li>Verifiable, auditable gold</li>
+          <li>Growing partner network</li>
+          <li>Swiss vault → your hands, fully tracked</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== HOW IT WORKS ====== -->
+<section id="how">
+  <div class="section-inner">
+    <div class="section-label">The Rail</div>
+    <div class="section-title">Gold as the Settlement Layer</div>
+    <p class="section-desc">
+      A neutral, non-sovereign settlement asset that moves at internet speed.
+    </p>
+    <div class="flow">
+      <div class="flow-step">
+        <div class="flow-step-num">Step 1</div>
+        <h4>On-Ramp</h4>
+        <p>Deposit USD, EUR, SGD,<br>HKD, USDT, or more</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">Step 2</div>
+        <h4>XAUT</h4>
+        <p>Convert to or hold<br>Tether Gold on-chain</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">Step 3</div>
+        <h4>Action</h4>
+        <p>Send, borrow, or hold —<br>all T+0 settlement</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">Step 4</div>
+        <h4>Off-Ramp</h4>
+        <p>Convert back to fiat,<br>stablecoin, or physical gold</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== PROOF ====== -->
+<section id="proof">
+  <div class="section-inner">
+    <div class="section-label">Live Results</div>
+    <div class="section-title">Real Capital. Real Rail. Real Cases.</div>
+    <p class="section-desc">
+      Two core workflows live today — SGD-to-gold purchase and gold-collateralised lending.
+    </p>
+    <div class="poc-grid">
+      <div class="poc-card">
+        <div class="poc-tag">Live · Case 01</div>
+        <h3>Buy XAUT with SGD</h3>
+        <p>Singapore dollars in. Tokenised gold out. Same day.</p>
+        <div class="poc-metrics">
+          <div class="poc-metric">
+            <div class="val">SGD</div>
+            <div class="lbl">Source Currency</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">XAUT</div>
+            <div class="lbl">Target Asset</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">Same Day</div>
+            <div class="lbl">Settlement</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">Multi-Fiat</div>
+            <div class="lbl">Also: USD, EUR, HKD</div>
+          </div>
+        </div>
+      </div>
+      <div class="poc-card">
+        <div class="poc-tag">Live · Case 02</div>
+        <h3>XAUT Collateralised Lending</h3>
+        <p>Pledge gold. Draw stablecoins. Same day.</p>
+        <div class="poc-metrics">
+          <div class="poc-metric">
+            <div class="val">US$300,000</div>
+            <div class="lbl">Transaction Size</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">XAUT</div>
+            <div class="lbl">Collateral Asset</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">LTV 75%</div>
+            <div class="lbl">Rate from 5%</div>
+          </div>
+          <div class="poc-metric">
+            <div class="val">USD / USDT</div>
+            <div class="lbl">Draw-down</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== WHY ====== -->
+<section id="why">
+  <div class="section-inner">
+    <div class="section-label">Why MetaComp</div>
+    <div class="section-title">Built for the Institution.<br>Ready for the World.</div>
+    <div class="reasons-grid">
+      <div class="reason">
+        <span class="reason-icon">🏛️</span>
+        <h4>Licensed & Regulated</h4>
+        <p>MAS-licensed Major Payment Institution. CMS and RMO licences held across the MetaComp Group.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">⚡</span>
+        <h4>T+0 Settlement</h4>
+        <p>No T+2, no batch windows. Gold-backed value moves at internet speed, 24/7/365.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🔗</span>
+        <h4>Dual Chain</h4>
+        <p>XAUT runs on both Ethereum and Solana. Institutional custody, multi-chain flexibility.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🛡️</span>
+        <h4>Compliance Inline</h4>
+        <p>Real-time AML/CFT, travel-rule controls via VisionX. Web2.5 compliance by design.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🏦</span>
+        <h4>Tether Issued</h4>
+        <p>XAUT is issued by Tether — the world's largest stablecoin issuer and one of the largest holders of U.S. Treasuries globally.</p>
+      </div>
+      <div class="reason">
+        <span class="reason-icon">🌍</span>
+        <h4>Swiss Custody</h4>
+        <p>All physical gold backing XAUT is auditable and redeemable.</p>
+      </div>
+    </div>
+
+    <!-- License Strip -->
+    <div class="license-strip">
+      <div class="license-badge">
+        <div class="license-flag"></div>
+        Regulated in Singapore
+      </div>
+      <div class="license-list">
+        <div class="license-item"><strong>PSA</strong>Major Payment Institution —<br>DPT & Cross-border MT</div>
+        <div class="license-item"><strong>CMS</strong>Capital Markets Services —<br>Custody, Dealing, Fund Mgmt</div>
+        <div class="license-item"><strong>RMO</strong>Recognised Market Operator —<br>ABS & ABT</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== CTA ====== -->
+<section id="cta">
+  <h2>Put Your Gold to Work</h2>
+  <p>Schedule a discussion with our team about MetaComp's capabilities.</p>
+  <a href="mailto:contact_us@mce.sg" class="btn btn-primary">Contact Us →</a>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <a href="#" class="logo"><span class="logo-dot"></span>MetaComp</a>
+    <div class="footer-links">
+      <a href="https://www.mce.sg" target="_blank">mce.sg</a>
+      <a href="https://www.linkedin.com/company/metacompsg" target="_blank">LinkedIn</a>
+      <a href="https://x.com/MetaCompHQ" target="_blank">X / Twitter</a>
+      <a href="mailto:contact_us@mce.sg">contact_us@mce.sg</a>
+    </div>
+    <p class="copy">© 2026 MetaComp. All rights reserved.</p>
+    <p class="disclaimer">
+      This advertisement has not been reviewed by the Monetary Authority of Singapore.
+      Nothing herein constitutes an offer, recommendation or solicitation to buy, sell or
+      deal in any commodity or digital asset. Products and services are offered by licensed
+      entities within MetaComp Group. Subject to applicable laws and licensing requirements.
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>
